@@ -2,7 +2,9 @@
 
 A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
 
-🔗 **Live demo:** https://social-media-planner-production-49ad.up.railway.app
+🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
+
+> **Note:** This is hosted on a free tier. If the app has been idle, the first request can take 1-2 minutes while the server wakes up. Please wait for the login page to load. The background scheduler runs only while the app is awake.
 
 ---
 
@@ -26,10 +28,10 @@ A full-stack Spring Boot application to schedule, manage, and automatically publ
 | Framework | Spring Boot 4.1.1 |
 | Security | Spring Security (form login), BCrypt |
 | Persistence | Spring Data JPA + Hibernate |
-| Database | PostgreSQL (Railway-hosted) |
+| Database | PostgreSQL (Neon, cloud-hosted) |
 | Frontend | Thymeleaf, Bootstrap 5 |
 | Integration | Telegram Bot API |
-| Deployment | Railway (Docker-based) |
+| Deployment | Render (Docker-based) |
 | Build | Maven |
 
 ## How It Works
@@ -42,16 +44,17 @@ A full-stack Spring Boot application to schedule, manage, and automatically publ
 
 ## Architecture Overview
 
+```
 User → Spring Security (form login) → PostController
-↓
-Ownership Check
-↓
-GlobalExceptionHandler (on violation)
-↓
-PostRepository
-↑
-PostScheduler (every 30s) → SocialMediaService → Telegram Bot API
-
+                                          ↓
+                                    Ownership Check
+                                          ↓
+                          GlobalExceptionHandler (on violation)
+                                          ↓
+                                    PostRepository
+                                          ↑
+        PostScheduler (every 30s) → SocialMediaService → Telegram Bot API
+```
 
 - `SecurityConfig` enforces that every route except `/register` and `/login` requires authentication
 - `CustomUserDetailsService` loads user credentials from the database for Spring Security to validate on login
@@ -63,32 +66,32 @@ PostScheduler (every 30s) → SocialMediaService → Telegram Bot API
 
 - **Passwords are never stored in plain text** — BCrypt hashing via Spring Security's `PasswordEncoder`
 - **Post ownership is enforced server-side, not just hidden in the UI.** Every edit/delete/publish action checks that the logged-in user is the post's owner before proceeding, regardless of what URL is requested directly
-- **Secrets are environment-based.** Database credentials (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) and the Telegram bot token (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected via environment variables — locally via a git-ignored `application-local.properties`, and in production via Railway's environment variable settings
+- **Secrets are environment-based.** Database credentials and the Telegram bot token (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected via environment variables — locally via a git-ignored `application-local.properties`, and in production via Render's environment variable settings
 - **A leaked secret was detected and rotated.** During development, a Telegram bot token was briefly exposed in git history via GitHub's secret scanning. It was immediately revoked through BotFather and reissued once identified, and `.gitignore` rules were tightened to prevent recurrence — a practical lesson in why rotating a leaked credential matters more than just removing it from the latest commit
 
 ## Running Locally
 
 1. Clone the repo:
 ```bash
-   git clone https://github.com/tarini-codes/social-media-planner.git
+git clone https://github.com/tarini-codes/social-media-planner.git
 ```
 2. Create `src/main/resources/application-local.properties`:
 ```properties
-   DB_URL=jdbc:postgresql://localhost:5432/your_db_name
-   DB_USERNAME=your_db_username
-   DB_PASSWORD=your_db_password
-   TELEGRAM_BOT_TOKEN=your_telegram_bot_token
-   TELEGRAM_CHAT_ID=your_telegram_chat_id
+DB_URL=jdbc:postgresql://localhost:5432/your_db_name
+DB_USERNAME=your_db_username
+DB_PASSWORD=your_db_password
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+TELEGRAM_CHAT_ID=your_telegram_chat_id
 ```
 3. Run with the `local` profile active:
 ```bash
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 4. Visit `http://localhost:8081/register` to create an account, then log in and start scheduling posts.
 
 ## What This Project Demonstrates
 
-This started as a simple CRUD app for scheduling posts and was extended into a multi-user system with real authentication, ownership-based access control, and genuine automation — the scheduler doesn't just mark posts as "done," it actually publishes them to Telegram in real time. Each stage (auth → ownership enforcement → exception handling → secrets management → scheduler verification) was built and tested independently, both locally and in a live Railway deployment, including a real incident where a leaked credential was caught and rotated.
+This started as a simple CRUD app for scheduling posts and was extended into a multi-user system with real authentication, ownership-based access control, and genuine automation — the scheduler doesn't just mark posts as "done," it actually publishes them to Telegram in real time. Each stage (auth → ownership enforcement → exception handling → secrets management → scheduler verification) was built and tested independently, both locally and in a live cloud deployment, including a real incident where a leaked credential was caught and rotated.
 
 ## Screenshots
 
