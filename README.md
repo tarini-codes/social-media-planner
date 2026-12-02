@@ -1,5 +1,7 @@
 # 🚀 Social Media Planner
 
+![CI](https://github.com/tarini-codes/social-media-planner/actions/workflows/ci.yml/badge.svg)
+
 A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
 
 🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
