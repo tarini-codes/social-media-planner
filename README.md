@@ -1,27 +1,14 @@
 # 🚀 Social Media Planner
 
+![CI](https://github.com/tarini-codes/social-media-planner/actions/workflows/ci.yml/badge.svg)
+
 A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
 
 🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
 
-> **Note:** This is hosted on a free tier. If the app has been idle, the first request can take 1-2 minutes while the server wakes up. Please wait for the login page to load. The background scheduler runs only while the app is awake.
+🔑 **Demo account:** `demo` / `demo123` (or register your own)
 
-
-![CI](https://github.com/tarini-codes/social-media-planner/actions/workflows/ci.yml/badge.svg)
-
-## Tests
-Unit tests (JUnit 5 + Mockito) cover:
-- Post ownership enforcement (owner vs non-owner for delete and publish)
-- Scheduler behaviour (due, future, already-published, and failed posts)
-
-Run with: `./mvnw test`
-
-## Future Improvements
-- Per-user Telegram chat ID (currently one configured chat)
-- Retry/`Failed` status for unsuccessful publishes
-- Per-user timezone support (currently IST)
-- Switch state-changing actions (delete/publish) from GET to POST
-- Query due posts in the database instead of loading all posts
+> ⏳ **Heads up:** Hosted on a free tier, so the first load after idle can take 1-2 minutes. Please wait for the login page to appear. The background scheduler runs only while the app is awake.
 
 ---
 
@@ -36,6 +23,7 @@ Run with: `./mvnw test`
 - **Centralized exception handling** — a global `@ControllerAdvice` catches ownership violations and invalid requests, rendering a friendly error page instead of a stack trace
 - **Externalized secrets** — database credentials and the Telegram bot token are environment-based, never hardcoded
 - **Platform filtering & pagination** — view posts by platform, with a paginated post history
+- **Automated tests + CI** — unit tests run on every push via GitHub Actions
 
 ## Tech Stack
 
@@ -48,6 +36,8 @@ Run with: `./mvnw test`
 | Database | PostgreSQL (Neon, cloud-hosted) |
 | Frontend | Thymeleaf, Bootstrap 5 |
 | Integration | Telegram Bot API |
+| Testing | JUnit 5, Mockito |
+| CI | GitHub Actions |
 | Deployment | Render (Docker-based) |
 | Build | Maven |
 
@@ -86,6 +76,20 @@ User → Spring Security (form login) → PostController
 - **Secrets are environment-based.** Database credentials and the Telegram bot token (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected via environment variables — locally via a git-ignored `application-local.properties`, and in production via Render's environment variable settings
 - **A leaked secret was detected and rotated.** During development, a Telegram bot token was briefly exposed in git history via GitHub's secret scanning. It was immediately revoked through BotFather and reissued once identified, and `.gitignore` rules were tightened to prevent recurrence — a practical lesson in why rotating a leaked credential matters more than just removing it from the latest commit
 
+## Tests
+
+Unit tests (JUnit 5 + Mockito) run without a database or Spring context, and are executed automatically on every push through GitHub Actions. They cover:
+
+- Post ownership enforcement (owner vs non-owner for delete and publish)
+- Manual publish behaviour (success sets `Published`, failure keeps `Pending`)
+- Scheduler behaviour (due, future, already-published, and failed posts)
+
+Run locally with:
+
+```bash
+./mvnw test
+```
+
 ## Running Locally
 
 1. Clone the repo:
@@ -106,9 +110,17 @@ TELEGRAM_CHAT_ID=your_telegram_chat_id
 ```
 4. Visit `http://localhost:8081/register` to create an account, then log in and start scheduling posts.
 
+## Future Improvements
+
+- Per-user Telegram chat ID (currently one configured chat)
+- Retry/`Failed` status for unsuccessful publishes
+- Per-user timezone support (currently IST)
+- Switch state-changing actions (delete/publish) from GET to POST
+- Query due posts in the database instead of loading all posts
+
 ## What This Project Demonstrates
 
-This started as a simple CRUD app for scheduling posts and was extended into a multi-user system with real authentication, ownership-based access control, and genuine automation — the scheduler doesn't just mark posts as "done," it actually publishes them to Telegram in real time. Each stage (auth → ownership enforcement → exception handling → secrets management → scheduler verification) was built and tested independently, both locally and in a live cloud deployment, including a real incident where a leaked credential was caught and rotated.
+This started as a simple CRUD app for scheduling posts and was extended into a multi-user system with real authentication, ownership-based access control, and genuine automation — the scheduler doesn't just mark posts as "done," it actually publishes them to Telegram in real time. Each stage (auth → ownership enforcement → exception handling → secrets management → scheduler verification) was built and tested independently, both locally and in a live cloud deployment, including a real incident where a leaked credential was caught and rotated. Core logic (ownership checks and scheduler) is also covered by automated unit tests running in CI.
 
 ## Screenshots
 
