@@ -1,5 +1,7 @@
 # 🚀 Social Media Planner
 
+A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
+
 ![CI](https://github.com/tarini-codes/social-media-planner/actions/workflows/ci.yml/badge.svg)
 
 ## Tests
@@ -8,8 +10,6 @@ Unit tests (JUnit 5 + Mockito) cover:
 - Scheduler behaviour (due, future, already-published, and failed posts)
 
 Run with: `./mvnw test`
-
-A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
 
 ## Future Improvements
 - Per-user Telegram chat ID (currently one configured chat)
