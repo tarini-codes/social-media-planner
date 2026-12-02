@@ -2,6 +2,11 @@
 
 A full-stack Spring Boot application to schedule, manage, and automatically publish social media posts — featuring user authentication, post ownership enforcement, a background scheduler, and live publishing via the Telegram Bot API.
 
+🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
+
+> **Note:** This is hosted on a free tier. If the app has been idle, the first request can take 1-2 minutes while the server wakes up. Please wait for the login page to load. The background scheduler runs only while the app is awake.
+
+
 ![CI](https://github.com/tarini-codes/social-media-planner/actions/workflows/ci.yml/badge.svg)
 
 ## Tests
@@ -17,10 +22,6 @@ Run with: `./mvnw test`
 - Per-user timezone support (currently IST)
 - Switch state-changing actions (delete/publish) from GET to POST
 - Query due posts in the database instead of loading all posts
-
-🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
-
-> **Note:** This is hosted on a free tier. If the app has been idle, the first request can take 1-2 minutes while the server wakes up. Please wait for the login page to load. The background scheduler runs only while the app is awake.
 
 ---
 
