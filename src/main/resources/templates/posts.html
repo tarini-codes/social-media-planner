@@ -39,7 +39,7 @@
 
                     <div class="mb-3">
                         <label for="caption" class="form-label fw-semibold">Caption</label>
-                        <textarea id="caption" th:field="*{caption}" class="form-control" rows="3" placeholder="Write your post content here..." required></textarea>
+                        <textarea id="caption" th:field="*{caption}" class="form-control" rows="3" maxlength="255" placeholder="Write your post content here..." required></textarea>
                     </div>
 
                     <div class="mb-3">
@@ -102,7 +102,7 @@
                                         <button type="submit" class="btn btn-sm btn-outline-success me-1">Publish</button>
                                     </form>
 
-                                    <a th:href="@{/posts/edit/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                    <a th:if="${p.status != 'Published'}" th:href="@{/posts/edit/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
 
                                     <form th:action="@{/posts/delete/{id}(id=${p.id})}" method="post" class="d-inline"
                                           onsubmit="return confirm('Delete this post?');">

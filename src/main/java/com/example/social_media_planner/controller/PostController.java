@@ -10,13 +10,24 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Set;
 
 @Controller
 public class PostController {
+
+    private static final int MAX_CAPTION_LENGTH = 255;
+    private static final ZoneId APP_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final Set<String> ALLOWED_PLATFORMS =
+            Set.of("LinkedIn", "Twitter", "Instagram", "Telegram", "Facebook");
 
     @Autowired
     private PostRepository postRepository;
@@ -64,6 +75,11 @@ public class PostController {
 
         checkOwnership(post, authentication);
 
+        // The button is hidden for published posts, but a direct POST must not send it twice
+        if ("Published".equalsIgnoreCase(post.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Post is already published.");
+        }
+
         boolean success = socialMediaService.publishPost(post.getPlatform(), post.getCaption());
         if (success) {
             post.setStatus("Published");
@@ -74,21 +90,26 @@ public class PostController {
     }
 
     @PostMapping("/posts")
-    public String savePost(@ModelAttribute("post") Post post, Authentication authentication) {
-        if (post.getId() != null) {
-            Post existing = postRepository.findById(post.getId())
+    public String savePost(@ModelAttribute("post") Post formPost, Authentication authentication) {
+        validatePostInput(formPost);
+
+        if (formPost.getId() == null) {
+            // New post: owner comes from the session, status always starts as Pending
+            formPost.setOwner(getLoggedInUser(authentication));
+            formPost.setStatus("Pending");
+            postRepository.save(formPost);
+        } else {
+            Post existing = postRepository.findById(formPost.getId())
                     .orElseThrow(() -> new IllegalArgumentException("Invalid post Id"));
             checkOwnership(existing, authentication);
-            post.setOwner(existing.getOwner());
-        } else {
-            post.setOwner(getLoggedInUser(authentication));
-        }
+            ensureEditable(existing);
 
-        if (post.getStatus() == null || post.getStatus().isEmpty()) {
-            post.setStatus("Pending");
+            // Copy only the fields the user may change. Status and owner stay as they are.
+            existing.setPlatform(formPost.getPlatform());
+            existing.setCaption(formPost.getCaption());
+            existing.setScheduledTime(formPost.getScheduledTime());
+            postRepository.save(existing);
         }
-
-        postRepository.save(post);
         return "redirect:/posts";
     }
 
@@ -104,6 +125,7 @@ public class PostController {
     public String showUpdateForm(@PathVariable("id") Long id, Authentication authentication, Model model) {
         Post post = postRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid post Id:" + id));
         checkOwnership(post, authentication);
+        ensureEditable(post);
 
         Users currentUser = getLoggedInUser(authentication);
         Pageable pageable = PageRequest.of(0, 5, Sort.by("scheduledTime").descending());
@@ -117,6 +139,31 @@ public class PostController {
         model.addAttribute("username", currentUser.getUsername());
 
         return "posts";
+    }
+
+    private void validatePostInput(Post post) {
+        if (post.getCaption() == null || post.getCaption().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Caption is required.");
+        }
+        if (post.getCaption().length() > MAX_CAPTION_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Caption must be at most " + MAX_CAPTION_LENGTH + " characters.");
+        }
+        if (post.getPlatform() == null || !ALLOWED_PLATFORMS.contains(post.getPlatform())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please choose a valid platform.");
+        }
+        if (post.getScheduledTime() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Schedule time is required.");
+        }
+        if (post.getScheduledTime().isBefore(LocalDateTime.now(APP_ZONE))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Schedule time cannot be in the past.");
+        }
+    }
+
+    private void ensureEditable(Post post) {
+        if ("Published".equalsIgnoreCase(post.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Published posts cannot be edited.");
+        }
     }
 
     private void checkOwnership(Post post, Authentication authentication) {
