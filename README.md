@@ -75,6 +75,7 @@ User → Spring Security (form login) → PostController
 - **Post ownership is enforced server-side, not just hidden in the UI.** Every edit/delete/publish action checks that the logged-in user is the post's owner before proceeding, regardless of what URL is requested directly
 - **Secrets are environment-based.** Database credentials and the Telegram bot token (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected via environment variables — locally via a git-ignored `application-local.properties`, and in production via Render's environment variable settings
 - **A leaked secret was detected and rotated.** During development, a Telegram bot token was briefly exposed in git history via GitHub's secret scanning. It was immediately revoked through BotFather and reissued once identified, and `.gitignore` rules were tightened to prevent recurrence — a practical lesson in why rotating a leaked credential matters more than just removing it from the latest commit
+- **State-changing actions use POST with CSRF tokens.** Edits cannot change a post's owner or status.
 
 ## Tests
 
