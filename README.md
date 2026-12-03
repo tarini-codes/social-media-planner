@@ -84,6 +84,7 @@ Unit tests (JUnit 5 + Mockito) run without a database or Spring context, and are
 - Post ownership enforcement (owner vs non-owner for delete and publish)
 - Manual publish behaviour (success sets `Published`, failure keeps `Pending`)
 - Scheduler behaviour (due, future, already-published, and failed posts)
+- Edit protection (published posts cannot be edited) and post validation
 
 Run locally with:
 
