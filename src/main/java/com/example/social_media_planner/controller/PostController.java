@@ -58,7 +58,7 @@ public class PostController {
         return "posts";
     }
 
-    @GetMapping("/posts/publish/{id}")
+    @PostMapping("/posts/publish/{id}")
     public String publishPostNow(@PathVariable("id") Long id, Authentication authentication) {
         Post post = postRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No post id: " + id));
 
@@ -92,7 +92,7 @@ public class PostController {
         return "redirect:/posts";
     }
 
-    @GetMapping("/posts/delete/{id}")
+    @PostMapping("/posts/delete/{id}")
     public String deletePost(@PathVariable("id") Long id, Authentication authentication) {
         Post post = postRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("No post id: " + id));
         checkOwnership(post, authentication);

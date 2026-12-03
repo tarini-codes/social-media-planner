@@ -96,10 +96,18 @@
                                 <td>
                                     <span th:class="${p.status == 'Published'} ? 'badge bg-success' : 'badge bg-warning text-dark'" th:text="${p.status}">Pending</span>
                                 </td>
-                                <td>
-                                    <a th:if="${p.status != 'Published'}" th:href="@{/posts/publish/{id}(id=${p.id})}" class="btn btn-sm btn-outline-success me-1">Publish</a>
+                                <td class="text-nowrap">
+                                    <form th:if="${p.status != 'Published'}"
+                                          th:action="@{/posts/publish/{id}(id=${p.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success me-1">Publish</button>
+                                    </form>
+
                                     <a th:href="@{/posts/edit/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
-                                    <a th:href="@{/posts/delete/{id}(id=${p.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this post?');">Delete</a>
+
+                                    <form th:action="@{/posts/delete/{id}(id=${p.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this post?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
                                 </td>
                             </tr>
                             </tbody>

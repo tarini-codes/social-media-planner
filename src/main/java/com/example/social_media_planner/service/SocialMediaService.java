@@ -1,23 +1,36 @@
 package com.example.social_media_planner.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 @Service
 public class SocialMediaService {
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private static final Logger log = LoggerFactory.getLogger(SocialMediaService.class);
+
+    private final RestTemplate restTemplate;
 
     @Value("${telegram.bot.token}")
     private String telegramBotToken;
 
     @Value("${telegram.chat.id}")
     private String telegramChatId;
+
+    public SocialMediaService() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(10));
+        this.restTemplate = new RestTemplate(factory);
+    }
 
     public boolean publishPost(String platform, String caption) {
         try {
@@ -30,10 +43,13 @@ public class SocialMediaService {
                 case "facebook":
                     return publishMockPlatform(platform, caption);
                 default:
+                    log.warn("Unsupported platform: {}", platform);
                     return false;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            // Log only the exception type. The message of RestTemplate errors can contain
+            // the full request URL, which includes the bot token.
+            log.error("Publishing to {} failed: {}", platform, e.getClass().getSimpleName());
             return false;
         }
     }
@@ -50,7 +66,7 @@ public class SocialMediaService {
     }
 
     private boolean publishMockPlatform(String platform, String caption) {
-        System.out.println("Simulated auto-publish success for platform: " + platform + " with caption: " + caption);
+        log.info("Simulated publish for platform: {}", platform);
         return true;
     }
 }
