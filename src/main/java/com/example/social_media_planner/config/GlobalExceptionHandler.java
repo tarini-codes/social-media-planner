@@ -1,5 +1,4 @@
 package com.example.social_media_planner.config;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -7,6 +6,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.server.ResponseStatusException;
+
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -18,6 +20,13 @@ public class GlobalExceptionHandler {
     public String handleSecurityException(SecurityException ex, Model model) {
         log.warn("Access denied: {}", ex.getMessage());
         model.addAttribute("errorMessage", ex.getMessage());
+        return "error";
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public String handleResponseStatus(ResponseStatusException ex, Model model, HttpServletResponse response) {
+        response.setStatus(ex.getStatusCode().value());
+        model.addAttribute("errorMessage", ex.getReason());
         return "error";
     }
 
