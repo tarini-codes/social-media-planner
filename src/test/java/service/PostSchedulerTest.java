@@ -1,7 +1,9 @@
-package com.example.social_media_planner.service;
+package service;
 
 import com.example.social_media_planner.model.Post;
 import com.example.social_media_planner.repository.PostRepository;
+import com.example.social_media_planner.service.PostScheduler;
+import com.example.social_media_planner.service.SocialMediaService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
