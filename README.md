@@ -6,7 +6,7 @@ A full-stack Spring Boot application to schedule, manage, and automatically publ
 
 🔗 **Live demo (Render):** https://social-media-planner-6.onrender.com/login
 
-🔑 **Demo account:** `demo` / `demo123` (or register your own)
+🔑 **No setup needed:** open the login page and click "Create an account" to register your own (takes 10 seconds).
 
 > ⏳ **Heads up:** Hosted on a free tier, so the first load after idle can take 1-2 minutes. Please wait for the login page to appear. The background scheduler runs only while the app is awake.
 
