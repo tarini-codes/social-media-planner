@@ -2,25 +2,28 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main" ]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Code checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Java 21 setup
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
           cache: maven
 
-      - name: mvnw ko executable banao
+      - name: Make mvnw executable
         run: chmod +x mvnw
 
-      - name: Build and test
+      - name: Build and run tests
         run: ./mvnw -B test
