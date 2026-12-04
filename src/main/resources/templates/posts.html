@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Social Media Post Planner</title>
@@ -21,7 +21,8 @@
     <div class="row justify-content-center mb-5">
         <div class="col-md-7">
             <div class="card shadow-sm border-0 p-4">
-                <h4 class="card-title mb-3 text-secondary">Schedule New Post</h4>
+                <h4 class="card-title mb-3 text-secondary"
+                    th:text="${post.id == null} ? 'Schedule New Post' : 'Edit Post'">Schedule New Post</h4>
 
                 <form th:action="@{/posts}" th:object="${post}" method="post" onsubmit="return validateForm()">
                     <input type="hidden" th:field="*{id}" />
@@ -45,10 +46,12 @@
                     <div class="mb-3">
                         <label for="scheduledTime" class="form-label fw-semibold">Schedule Date & Time</label>
                         <input type="datetime-local" id="scheduledTime" th:field="*{scheduledTime}" class="form-control" required />
-                        <div class="form-text text-muted">Select the exact date and time for automated posting.</div>
+                        <div class="form-text text-muted">Select the exact date and time for automated posting (IST).</div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Schedule Post</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold"
+                            th:text="${post.id == null} ? 'Schedule Post' : 'Save Changes'">Schedule Post</button>
+                    <a th:if="${post.id != null}" th:href="@{/posts}" class="btn btn-link w-100 mt-2">Cancel</a>
                 </form>
             </div>
         </div>
@@ -94,15 +97,17 @@
                                 <td th:text="${p.caption}">Sample caption...</td>
                                 <td th:text="${p.formattedScheduledTime}"></td>
                                 <td>
-                                    <span th:class="${p.status == 'Published'} ? 'badge bg-success' : 'badge bg-warning text-dark'" th:text="${p.status}">Pending</span>
+                                    <span th:class="${p.status.name() == 'PUBLISHED'} ? 'badge bg-success' : 'badge bg-warning text-dark'"
+                                          th:text="${p.status.label}">Pending</span>
                                 </td>
                                 <td class="text-nowrap">
-                                    <form th:if="${p.status != 'Published'}"
-                                          th:action="@{/posts/publish/{id}(id=${p.id})}" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-success me-1">Publish</button>
-                                    </form>
-
-
+                                    <th:block th:if="${p.status.name() != 'PUBLISHED'}">
+                                        <a th:href="@{/posts/edit/{id}(id=${p.id})}"
+                                           class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                        <form th:action="@{/posts/publish/{id}(id=${p.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success me-1">Publish</button>
+                                        </form>
+                                    </th:block>
                                     <form th:action="@{/posts/delete/{id}(id=${p.id})}" method="post" class="d-inline"
                                           onsubmit="return confirm('Delete this post?');">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
@@ -117,7 +122,6 @@
 
             <nav aria-label="Page navigation" class="mt-3" th:if="${totalPages > 1}">
                 <ul class="pagination justify-content-center">
-                    <link rel="stylesheet" href="">
                     <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
                         <a class="page-link" th:href="@{/posts(page=${currentPage - 1}, platform=${selectedPlatform})}">Previous</a>
                     </li>

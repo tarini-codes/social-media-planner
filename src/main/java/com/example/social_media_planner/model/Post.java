@@ -3,6 +3,8 @@ package com.example.social_media_planner.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -18,7 +20,10 @@ public class Post {
 
     private String platform;
     private String caption;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime scheduledTime;
+
     @Enumerated(EnumType.STRING)
     private PostStatus status = PostStatus.PENDING;
 
