@@ -15,7 +15,6 @@ public class PostService {
     }
 
     public void createPost(Post post) {
-        post.setStatus("Pending");
         postRepository.save(post);
     }
 

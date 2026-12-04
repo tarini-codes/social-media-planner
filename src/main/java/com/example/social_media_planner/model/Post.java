@@ -19,7 +19,8 @@ public class Post {
     private String platform;
     private String caption;
     private LocalDateTime scheduledTime;
-    private String status = "Pending";
+    @Enumerated(EnumType.STRING)
+    private PostStatus status = PostStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
