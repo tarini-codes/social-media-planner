@@ -114,7 +114,6 @@ TELEGRAM_CHAT_ID=your_telegram_chat_id
 
 ## Future Improvements
 
-Future Improvements
 - Per-user Telegram chat ID (currently one configured chat)
 - Retry limit and FAILED status for unsuccessful publishes
 - Query only due posts in the database instead of loading all posts
