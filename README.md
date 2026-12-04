@@ -18,9 +18,9 @@ A full-stack Spring Boot application to schedule, manage, and automatically publ
 - **Post ownership enforcement** — users can only view, edit, delete, or publish their own posts; attempting to access another user's post is blocked server-side and handled gracefully, not just hidden in the UI
 - **Automated scheduling** — a background `@Scheduled` job checks every 30 seconds for posts whose scheduled time has arrived and publishes them automatically, with no manual trigger needed
 - **Live Telegram publishing** — posts scheduled for the Telegram platform are actually sent via the Telegram Bot API when their time arrives
-- **Multi-platform support** — posts can be tagged for LinkedIn, Twitter, Instagram, Telegram, or Facebook; Telegram is fully wired to a live publishing integration, while the other platforms are supported in the UI and data model for future extension (their APIs require paid access or business account verification not pursued in this project's scope)
+- **Multi-platform support** — posts can be tagged for LinkedIn, Twitter, Instagram, Telegram, or Facebook; Telegram is fully wired to a live publishing integration, while the other platforms are supported in the UI and data model for future extension (their APIs require paid access or business account verification not pursued in this project's scope). Non-Telegram platforms use a simulated publisher that only logs the action and marks the post as `Published`.
 - **Input validation** — request-level validation on registration (`@NotBlank`, `@Size`) with clean, field-level error messages
-- **Centralized exception handling** — a global `@ControllerAdvice` catches ownership violations and invalid requests, rendering a friendly error page instead of a stack trace
+- **Centralized exception handling** — a global `@ControllerAdvice` catches ownership violations and invalid requests, rendering a friendly error page instead of a stack trace; unknown pages and missing static resources return a clean 404 without error-level log noise
 - **Externalized secrets** — database credentials and the Telegram bot token are environment-based, never hardcoded
 - **Platform filtering & pagination** — view posts by platform, with a paginated post history
 - **Automated tests + CI** — unit tests run on every push via GitHub Actions
@@ -97,28 +97,35 @@ Run locally with:
 ## Running Locally
 
 1. Clone the repo:
+
 ```bash
 git clone https://github.com/tarini-codes/social-media-planner.git
 ```
-2. Create `src/main/resources/application-local.properties`:
+
+2. Create `src/main/resources/application-local.properties` (it is git-ignored):
+
 ```properties
-DB_URL=jdbc:postgresql://localhost:5432/your_db_name
-DB_USERNAME=your_db_username
-DB_PASSWORD=your_db_password
-TELEGRAM_BOT_TOKEN=your_telegram_bot_token
-TELEGRAM_CHAT_ID=your_telegram_chat_id
+spring.datasource.url=jdbc:postgresql://<host>/<database>?sslmode=require
+spring.datasource.username=your_db_username
+spring.datasource.password=your_db_password
+telegram.bot.token=your_telegram_bot_token
+telegram.chat.id=your_telegram_chat_id
 ```
+
+The URL must start with `jdbc:postgresql://`. Use a separate development database (for example a second free Neon project), never the production one.
+
 3. Run with the `local` profile active:
+
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
 4. Visit `http://localhost:8081/register` to create an account, then log in and start scheduling posts.
 
 ## Future Improvements
 
 - Per-user Telegram chat ID (currently one configured chat)
 - Retry limit and FAILED status for unsuccessful publishes
-- Query only due posts in the database instead of loading all posts
 - Real LinkedIn/Twitter/Instagram/Facebook integrations (currently simulated)
 - Per-user timezone support (currently IST)
 - Database migrations with Flyway instead of ddl-auto=update
