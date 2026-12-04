@@ -114,11 +114,15 @@ TELEGRAM_CHAT_ID=your_telegram_chat_id
 
 ## Future Improvements
 
+Future Improvements
 - Per-user Telegram chat ID (currently one configured chat)
-- Retry/`Failed` status for unsuccessful publishes
+- Retry limit and FAILED status for unsuccessful publishes
+- Query only due posts in the database instead of loading all posts
+- Status as an enum instead of strings
+- Real LinkedIn/Twitter/Instagram/Facebook integrations (currently simulated)
 - Per-user timezone support (currently IST)
-- Switch state-changing actions (delete/publish) from GET to POST
-- Query due posts in the database instead of loading all posts
+- Database migrations with Flyway instead of ddl-auto=update
+- Integration tests with MockMvc for security rules (CSRF, login redirect)
 
 ## What This Project Demonstrates
 

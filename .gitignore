@@ -1,12 +1,23 @@
-HELP.md
+# Build output
 target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+HELP.md
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-application-local.properties
 
-### STS ###
-*.txt
+# Secrets and local config (never commit these)
+application-local.properties
+.env
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# STS / Eclipse
 .apt_generated
 .classpath
 .factorypath
@@ -15,21 +26,18 @@ application-local.properties
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
+# IntelliJ IDEA
 .idea
 *.iws
 *.iml
 *.ipr
 
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
+# VS Code
 .vscode/

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.example.social_media_planner.model.PostStatus;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -76,13 +77,13 @@ public class PostController {
         checkOwnership(post, authentication);
 
         // The button is hidden for published posts, but a direct POST must not send it twice
-        if ("Published".equalsIgnoreCase(post.getStatus())) {
+        if (post.getStatus() == PostStatus.PUBLISHED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Post is already published.");
         }
 
         boolean success = socialMediaService.publishPost(post.getPlatform(), post.getCaption());
         if (success) {
-            post.setStatus("Published");
+            post.setStatus(PostStatus.PUBLISHED);
             postRepository.save(post);
         }
 
@@ -96,7 +97,7 @@ public class PostController {
         if (formPost.getId() == null) {
             // New post: owner comes from the session, status always starts as Pending
             formPost.setOwner(getLoggedInUser(authentication));
-            formPost.setStatus("Pending");
+            formPost.setStatus(PostStatus.PENDING);
             postRepository.save(formPost);
         } else {
             Post existing = postRepository.findById(formPost.getId())
@@ -161,7 +162,7 @@ public class PostController {
     }
 
     private void ensureEditable(Post post) {
-        if ("Published".equalsIgnoreCase(post.getStatus())) {
+        if (post.getStatus() == PostStatus.PUBLISHED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Published posts cannot be edited.");
         }
     }

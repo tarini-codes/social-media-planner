@@ -1,6 +1,7 @@
 package com.example.social_media_planner.service;
 
 import com.example.social_media_planner.model.Post;
+import com.example.social_media_planner.model.PostStatus;
 import com.example.social_media_planner.repository.PostRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -25,11 +26,11 @@ public class PostScheduler {
         List<Post> posts = postRepository.findAll();
 
         for (Post post : posts) {
-            if (post.getStatus() != null && post.getStatus().equalsIgnoreCase("Pending") && post.getScheduledTime() != null) {
-                if (post.getScheduledTime().isBefore(now) || post.getScheduledTime().isEqual(now)) {
+            if (post.getStatus() == PostStatus.PENDING && post.getScheduledTime() != null) {
+                if (!post.getScheduledTime().isAfter(now)) {
                     boolean success = socialMediaService.publishPost(post.getPlatform(), post.getCaption());
                     if (success) {
-                        post.setStatus("Published");
+                        post.setStatus(PostStatus.PUBLISHED);
                         postRepository.save(post);
                     }
                 }
