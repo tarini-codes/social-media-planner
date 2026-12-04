@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,24 +32,25 @@ class PostSchedulerTest {
     @InjectMocks
     private PostScheduler postScheduler;
 
-    private LocalDateTime nowIst() {
-        return LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
-    }
-
-    private Post createPost(PostStatus status, LocalDateTime scheduledTime) {
+    private Post createPost(String caption) {
         Post post = new Post();
         post.setPlatform("Telegram");
-        post.setCaption("Hello");
-        post.setStatus(status);
-        post.setScheduledTime(scheduledTime);
+        post.setCaption(caption);
+        post.setStatus(PostStatus.PENDING);
+        post.setScheduledTime(LocalDateTime.now(ZoneId.of("Asia/Kolkata")).minusMinutes(5));
         return post;
     }
 
-    @Test
-    void duePendingPost_isPublished() {
-        Post post = createPost(PostStatus.PENDING, nowIst().minusMinutes(5));
+    private void duePostsAre(Post... posts) {
+        when(postRepository.findByStatusAndScheduledTimeLessThanEqual(
+                eq(PostStatus.PENDING), any(LocalDateTime.class)))
+                .thenReturn(List.of(posts));
+    }
 
-        when(postRepository.findAll()).thenReturn(List.of(post));
+    @Test
+    void duePost_isPublished() {
+        Post post = createPost("Hello");
+        duePostsAre(post);
         when(socialMediaService.publishPost("Telegram", "Hello")).thenReturn(true);
 
         postScheduler.processScheduledPosts();
@@ -58,22 +60,8 @@ class PostSchedulerTest {
     }
 
     @Test
-    void futurePost_isNotPublished() {
-        Post post = createPost(PostStatus.PENDING, nowIst().plusHours(1));
-
-        when(postRepository.findAll()).thenReturn(List.of(post));
-
-        postScheduler.processScheduledPosts();
-
-        assertEquals(PostStatus.PENDING, post.getStatus());
-        verify(socialMediaService, never()).publishPost(any(), any());
-    }
-
-    @Test
-    void alreadyPublishedPost_isSkipped() {
-        Post post = createPost(PostStatus.PUBLISHED, nowIst().minusMinutes(5));
-
-        when(postRepository.findAll()).thenReturn(List.of(post));
+    void noDuePosts_nothingIsPublished() {
+        duePostsAre();
 
         postScheduler.processScheduledPosts();
 
@@ -83,14 +71,27 @@ class PostSchedulerTest {
 
     @Test
     void failedPublish_keepsPostPending() {
-        Post post = createPost(PostStatus.PENDING, nowIst().minusMinutes(5));
-
-        when(postRepository.findAll()).thenReturn(List.of(post));
+        Post post = createPost("Hello");
+        duePostsAre(post);
         when(socialMediaService.publishPost("Telegram", "Hello")).thenReturn(false);
 
         postScheduler.processScheduledPosts();
 
         assertEquals(PostStatus.PENDING, post.getStatus());
         verify(postRepository, never()).save(any());
+    }
+
+    @Test
+    void oneFailingPost_doesNotStopTheOthers() {
+        Post bad = createPost("bad");
+        Post good = createPost("good");
+        duePostsAre(bad, good);
+        when(socialMediaService.publishPost("Telegram", "bad")).thenThrow(new RuntimeException("boom"));
+        when(socialMediaService.publishPost("Telegram", "good")).thenReturn(true);
+
+        postScheduler.processScheduledPosts();
+
+        assertEquals(PostStatus.PENDING, bad.getStatus());
+        assertEquals(PostStatus.PUBLISHED, good.getStatus());
     }
 }
