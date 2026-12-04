@@ -76,6 +76,7 @@ User → Spring Security (form login) → PostController
 - **Secrets are environment-based.** Database credentials and the Telegram bot token (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) are injected via environment variables — locally via a git-ignored `application-local.properties`, and in production via Render's environment variable settings
 - **A leaked secret was detected and rotated.** During development, a Telegram bot token was briefly exposed in git history via GitHub's secret scanning. It was immediately revoked through BotFather and reissued once identified, and `.gitignore` rules were tightened to prevent recurrence — a practical lesson in why rotating a leaked credential matters more than just removing it from the latest commit
 - **State-changing actions use POST with CSRF tokens.** Edits cannot change a post's owner or status.
+- **Telegram publishing uses a configured bot and chat ID.** The current setup uses one configured Telegram destination rather than separate chat IDs for individual users. Avoid scheduling sensitive or personal content through the public demo.
 
 ## Tests
 
@@ -85,6 +86,7 @@ Unit tests (JUnit 5 + Mockito) run without a database or Spring context, and are
 - Manual publish behaviour (success sets `Published`, failure keeps `Pending`)
 - Scheduler behaviour (due, future, already-published, and failed posts)
 - Edit protection (published posts cannot be edited) and post validation
+- Post status handling using the `PostStatus` enum
 
 Run locally with:
 
@@ -117,7 +119,6 @@ TELEGRAM_CHAT_ID=your_telegram_chat_id
 - Per-user Telegram chat ID (currently one configured chat)
 - Retry limit and FAILED status for unsuccessful publishes
 - Query only due posts in the database instead of loading all posts
-- Status as an enum instead of strings
 - Real LinkedIn/Twitter/Instagram/Facebook integrations (currently simulated)
 - Per-user timezone support (currently IST)
 - Database migrations with Flyway instead of ddl-auto=update
